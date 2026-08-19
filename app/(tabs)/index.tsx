@@ -1,98 +1,134 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+// app/(tabs)/index.tsx
+import { FlatList, Text, View, Image, StyleSheet, SafeAreaView, TouchableOpacity } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import ProductCard from '../../components/ProductCard';
+import { products } from '../../constants/products';
+import colors from '../../constants/colors';
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const router = useRouter();
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  return (
+    <SafeAreaView style={styles.container}>
+      <FlatList
+        data={products}
+        keyExtractor={(item) => item.id}
+        numColumns={2}
+        columnWrapperStyle={{ justifyContent: 'space-between' }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24 }}
+        ListHeaderComponent={
+          <>
+            {/* Top bar */}
+            <View style={styles.topBar}>
+              <Ionicons name="menu" size={24} color={colors.textDark} />
+              <View style={styles.brand}>
+                <Ionicons name="bag-handle" size={20} color={colors.accent} />
+                <Text style={styles.brandText}>ShopEase</Text>
+              </View>
+            </View>
+
+            {/* Hero banner */}
+            <View style={styles.hero}>
+<Image
+  source={{ uri: 'https://loremflickr.com/600/300/wristwatch,luxury' }}
+  style={StyleSheet.absoluteFillObject}
+  resizeMode="cover"
+/>
+              <View style={styles.heroOverlay} />
+              <Text style={styles.heroLabel}>New Release</Text>
+              <Text style={styles.heroTitle}>Premium Watches</Text>
+            </View>
+
+            {/* Sort / Filter / Cart / Search row */}
+            <View style={styles.actionsRow}>
+              <TouchableOpacity style={styles.pillBtn}>
+                <Text style={styles.pillText}>Sort By</Text>
+                <Ionicons name="chevron-down" size={14} color="#fff" />
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.pillBtn}>
+                <Text style={styles.pillText}>Filter</Text>
+                <Ionicons name="options-outline" size={14} color="#fff" />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.cartBtn}
+                onPress={() => router.push('/cart')}
+              >
+                <Ionicons name="cart" size={18} color="#fff" />
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.searchBtn}>
+                <Ionicons name="search" size={18} color="#fff" />
+              </TouchableOpacity>
+            </View>
+          </>
+        }
+        renderItem={({ item, index }) => (
+          <ProductCard
+            product={item}
+            bgColor={colors.cardColors[index % colors.cardColors.length]}
+            onPress={() => router.push(`/product/${item.id}`)}
+          />
+        )}
+      />
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
+  container: { flex: 1, backgroundColor: colors.background },
+  topBar: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 12,
+  },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  brandText: { fontWeight: '700', fontSize: 16, color: colors.textDark },
+  hero: {
+    height: 160,
+    borderRadius: 16,
+    overflow: 'hidden',
+    marginBottom: 16,
+    justifyContent: 'flex-end',
+    padding: 16,
+  },
+  heroOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0,0,0,0.35)',
+  },
+  heroLabel: { color: '#fff', fontSize: 13, fontWeight: '600' },
+  heroTitle: { color: '#fff', fontSize: 22, fontWeight: '800', marginTop: 2 },
+  actionsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 10,
+    marginBottom: 16,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  pillBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: colors.textDark,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 20,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  pillText: { color: '#fff', fontSize: 13, fontWeight: '600' },
+  cartBtn: {
+    backgroundColor: colors.accent,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  searchBtn: {
+    backgroundColor: colors.textDark,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 'auto',
   },
 });
